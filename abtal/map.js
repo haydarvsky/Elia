@@ -5,7 +5,7 @@
    ?demo=5000 يعرض الخريطة بنقاطٍ تجريبية، و?world=3 يعرض عالماً بعينه — والمعاينة لا تحفظ شيئاً. */
 (() => {
 'use strict';
-const F = window.Fort, { TIERS, AR, $ } = F;
+const F = window.Fort, A = window.Adv, { TIERS, AR, $ } = F;
 const W = 800, H = 1200, N = 260, MAPK = 'elia-fort-mapk', PX = 96, PY = 124, NS = 'http://www.w3.org/2000/svg';
 const X = x => PX + x * (W - 2 * PX), Y = y => PY + y * (H - 2 * PY);
 const DEMO = F.num('demo'), WORLD = F.num('world') != null ? Math.max(0, Math.min(6, Math.round(F.num('world')))) : null;
@@ -207,8 +207,16 @@ function buildMarks() {   // المحطات والأعلام والبداية و
       ${on ? `<g transform="translate(26 -30)"><circle r="15" fill="#21b25b" stroke="#0b0730" stroke-width="3"/><text y="7" text-anchor="middle" font-size="20" fill="#fff">✓</text></g>` : !nx ? `<text x="28" y="-24" font-size="24">🔒</text>` : ''}
       <g class="lb"><rect x="-104" y="-38" width="208" height="76" rx="16" fill="#0b0730" fill-opacity=".8" stroke="${T.t1}" stroke-width="3"/>
         <text class="lbl-n" y="-4" text-anchor="middle" fill="${T.t1}">${end ? '👑 ' : ''}${T.n}</text>
-        <text class="lbl-s" y="28" text-anchor="middle">${on ? (end ? '💵 الْجائِزَةُ لَكَ!' : '✓ مَعَكَ') : (end ? `💵 الْجائِزَةُ: ${AR(need)}` : AR(need) + ' نُقْطَة')}</text></g></g>`;
+        <text class="lbl-s" y="28" text-anchor="middle">${on ? (end ? '🎮 الْجائِزَةُ لَكَ!' : '✓ مَعَكَ') : (end ? `🎮 الْجائِزَةُ: ${AR(need)}` : AR(need) + ' نُقْطَة')}</text></g></g>`;
   });
+  const J = A.journey(S);   // الجواهر الخمس عشرة: المجموعة، والتالية يحرسها وحش، والباقية مقفلة
+  for (let j = 1; j <= A.NG; j++) {
+    const f = A.gemNeed(G, j) / G, on = j <= J.gems, nx = j === J.gems + 1, m = A.monOf(j - 1), dx = j % 2 ? 44 : -44;
+    h += `<a class="gm ${on ? 'on' : nx ? 'next' : ''}" data-f="${f}" href="qareeba.html"><g transform="translate(${dx} -10)">${nx ? `<circle class="pls" r="30" fill="#ff4fa3" opacity=".5"/>` : ''}
+      <circle r="21" fill="${on ? '#12306e' : nx ? '#3a0f3f' : '#0b0730'}" fill-opacity=".9" stroke="${on ? '#4fcbff' : nx ? '#ff4fa3' : '#5b5f86'}" stroke-width="3"/>
+      <text class="gi" y="9" text-anchor="middle" font-size="${nx ? 26 : 22}" ${on || nx ? '' : 'opacity=".4"'}>${nx ? m.ic : '💎'}</text>
+      <text y="38" text-anchor="middle" font-size="15" fill="#fff" ${on || nx ? '' : 'opacity=".5"'}>${AR(j)}</text></g></a>`;
+  }
   el('mk').innerHTML = h;
   el('me').innerHTML = `<circle class="pls" r="46" style="fill:var(--t1)"/><circle r="40" fill="#fff" stroke="#0b0730" stroke-width="5"/><circle r="36" fill="none" style="stroke:var(--t1)" stroke-width="5"/>
     <image href="img/avatar.webp" x="-33" y="-33" width="66" height="66" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>

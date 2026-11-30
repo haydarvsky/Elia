@@ -7,7 +7,7 @@
    ?demo=4500 يعرض اللعبة بنقاطٍ تجريبية ولا يحفظ شيئاً، و?theme=3 يعرض ثيمة نُدرةٍ بعينها. */
 (() => {
 'use strict';
-const F = window.Fort;
+const F = window.Fort, A = window.Adv;
 const { KEY, TIERS, DAILY_BONUS, DAILY_NEED, DAYS, AR, PL, $, lget, lset, today, dnum, ymd, pad2 } = F;
 const ORDER = F.MISSIONS, RUN = 'elia-heroes-run', DROP = 'elia-fort-drop', CYCLE = 20, LVL = 250, HP = 250;
 const PARENT = [50, 100];   // بونص بابا وماما أو خصمهم: هاتان القيمتان فقط
@@ -75,7 +75,7 @@ function streak(g) {   // أيام متتالية فيها نقاط حتى ال�
   return n;
 }
 const level = t => Math.floor(Math.max(0, t) / LVL) + 1;
-const prizeName = () => (S.prize || '').trim() || 'جائِزَةٌ نَقْدِيَّةٌ مُفاجِئَة';
+const prizeName = () => (S.prize || '').trim() || 'بْلايسْتيشِن ٥';
 
 /* ---------- الصوت ---------- */
 let AC = null;
@@ -122,7 +122,7 @@ function voice(name) {
 let tierNow = -1;
 function cinematic(k, msg) {
   sfx.stone(); whoosh(1.1, 200, 3200, .18); setTimeout(() => voice('won'), 1400);
-  F.tierUp(k, { msg: msg || (k === 6 ? '👑 أَخَذْتَ تاجَ النَّصْرِ — الْجائِزَةُ النَّقْدِيَّةُ صارَتْ لَكَ!' : 'اللُّعْبَةُ كُلُّها تَلَوَّنَتْ بِلَوْنِ نُدْرَتِكَ الْجَديدَةِ ✨') });
+  F.tierUp(k, { msg: msg || (k === 6 ? `👑 أَخَذْتَ تاجَ النَّصْرِ — ${prizeName()} صارَ لَكَ! 🎮` : 'اللُّعْبَةُ كُلُّها تَلَوَّنَتْ بِلَوْنِ نُدْرَتِكَ الْجَديدَةِ ✨') });
   if (LIVE) lset(F.SEEN, k);
 }
 function syncTier(total) {
@@ -171,11 +171,12 @@ function render() {
   $('#prize').classList.toggle('locked', total < G);
   $('#prize-name').textContent = prizeName();
   $('#prize-lock').innerHTML = total < G ? `<b>🔒</b><span>تُفْتَحُ عِنْدَ ${AR(G)} نُقْطَة</span>` : '';
-  $('#prize-msg').textContent = total >= G ? 'أَخَذْتَ تاجَ النَّصْرِ يا بَطَلُ! الْجائِزَةُ النَّقْدِيَّةُ صارَتْ لَكَ 👑💵' : `اجْمَعِ النُّدْراتِ السِّتَّ وَاصِلْ إِلى ${AR(G)} نُقْطَة قَبْلَ أَنْ تُغْلِقَ الْعاصِفَةُ لِتَفوزَ بِالْجائِزَةِ النَّقْدِيَّةِ الْحَقيقِيَّةِ!`;
+  $('#prize-msg').textContent = total >= G ? `أَخَذْتَ تاجَ النَّصْرِ يا بَطَلُ! ${prizeName()} صارَ لَكَ 👑🎮` : `اجْمَعِ النُّدْراتِ السِّتَّ وَاصِلْ إِلى ${AR(G)} نُقْطَة قَبْلَ أَنْ تُغْلِقَ الْعاصِفَةُ لِتَفوزَ بِـ${prizeName()} الْحَقيقِيِّ! 🎮`;
   $('#prize-bar').style.width = (pct * 100).toFixed(2) + '%';
   const daysLeft = Math.max(1, Math.min(DAYS, DAYS - Math.max(1, dn) + (g[today()] ? 0 : 1)));
   $('#pace').textContent = total >= G ? '' : dn > DAYS ? 'انْتَهى الْمَوْسِمُ — يُمْكِنُ لِبابا أَنْ يَبْدَأَ مَوْسِماً جَديداً مِنَ الْإِعْداداتِ.' : `🎯 تَحْتاجُ نَحْوَ ${AR(Math.ceil((G - total) / daysLeft))} نُقْطَة كُلَّ يَوْمٍ لِتَصِلَ.`;
   renderDrop(g);
+  renderAdv(td);
   renderLog(g);
   if (first) { first = false; setTimeout(() => { $('#missions').classList.remove('intro'); $('#track').classList.remove('intro'); }, 2600); }
 }
@@ -208,52 +209,97 @@ function renderLog(g) {
     const l = g[d], t = dayTotal(l), dt = new Date(...d.split('-').map((x, i) => i === 1 ? x - 1 : +x));
     const label = d === today() ? 'الْيَوْمَ' : dt.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
     return `<div class="day"><h4>${label}<span>${PL(t.pts)}${t.full ? ' 👑' : ''}</span></h4>${l.map(e => {
-      const m = e.c === 'parent' ? { c: e.p < 0 ? '#ff3b4e' : '#ffe14d', ic: e.p < 0 ? '⚠️' : '🎁', hero: 'بابا وَماما' } : M[e.c] || { c: '#888', ic: '⭐', hero: '' };
+      const m = e.c === 'parent' ? { c: e.p < 0 ? '#ff3b4e' : '#ffe14d', ic: e.p < 0 ? '⛔' : '🌟', hero: 'بابا وَماما' } : M[e.c] || XM[e.c] && XM[e.c](e) || { c: '#888', ic: '⭐', hero: '' };
       return `<div class="ent ${e.p < 0 ? 'neg' : ''}" style="--c:${m.c}"><span class="ic">${m.ic}</span><span class="tx">${desc(e)}<small>${m.hero} · ${new Date(e.t).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}</small></span><span class="p">${PL(e.p)}</span><button class="del" data-id="${e.id}" aria-label="حذف">✕</button></div>`;
     }).join('')}${t.full ? `<div class="ent" style="--c:#ffe14d"><span class="ic">👑</span><span class="tx">#١ نَصْرُ الْيَوْمِ: ${AR(DAILY_NEED)} مُهِمّاتٍ مُخْتَلِفَةٍ في يَوْمٍ واحِدٍ</span><span class="p">${PL(DAILY_BONUS)}</span><span style="width:34px"></span></div>` : ''}</div>`;
   }).join('');
 }
+const XM = {   // قيود المغامرة في السجل
+  box: e => ({ c: '#ff4fa3', ic: e.k === 9 ? '🎁' : '🌅', hero: 'صُنْدوقُ الصَّباحِ' }),
+  quest: e => ({ c: e.m ? '#d580ff' : '#4fcbff', ic: e.m ? '⚔️' : e.g ? '🎁' : '🚧', hero: 'الْخَريطَةُ الْقَريبَةُ' }),
+  gift: e => ({ c: A.STATS[e.k] ? A.STATS[e.k].c : '#ffe14d', ic: e.ic || '🎁', hero: 'هَدِيَّةٌ مُفاجِئَةٌ' }),
+};
 function desc(e) {
+  if (e.c === 'gift') return `${e.n} — ${A.STATS[e.k] ? A.giftLine(e) : ''}`;
   if (e.c === 'swim') return `سِباحَةٌ في ${mins(e.s)}${e.r ? ' 🏅 رَقْمٌ قِياسِيّ' : ''}${e.m ? ' (يَدَوِيّ)' : ''}`;
   if (e.c === 'tidy') return `تَرْتيبُ الْغُرْفَةِ في ${mins(e.s)}${e.r ? ' 🏅 رَقْمٌ قِياسِيّ' : ''}${e.m ? ' (يَدَوِيّ)' : ''}`;
   if (e.c === 'morning') return `هَبَطَ جاهِزاً لِلْمَدْرَسَةِ في ${mins(e.s)}${e.r ? ' 🏅 رَقْمٌ قِياسِيّ' : ''}${e.x ? ' 🌙☀️ نَوْمٌ وَاسْتِيقاظ' : ''}`;
   if (e.c === 'sleep') return `دَخَلَ الدّائِرَةَ الْآمِنَةَ في ${mins(e.s)}${e.r ? ' 🏅 رَقْمٌ قِياسِيّ' : ''}`;
-  if (e.c === 'parent') return `${e.p < 0 ? 'خَصْمُ عُقوبَةٍ' : 'بونَصٌ خاصٌّ'}${e.n ? ' — ' + e.n : ''}`;
+  if (e.c === 'parent') return `${e.p < 0 ? 'سُلوكٌ سَلْبِيٌّ' : 'سُلوكٌ إيجابِيٌّ'}${e.n ? ' — ' + e.n : ''}`;
   return e.n || (M[e.c] ? M[e.c].task : '');
 }
 
-/* ---------- الإسقاط اليومي: صندوقٌ ينزل بعد أول مهمةٍ في اليوم، فيه تحدٍّ مضحكٌ بلا نقاط ---------- */
-const DROPS = [
-  ['🕺', 'رَقْصَةُ النَّصْرِ!', 'قُمِ الْآنَ وَارْقُصْ رَقْصَةَ إيليا لِمُدَّةِ ١٠ ثَوانٍ! 😂'],
-  ['🤸', 'قَفَزاتُ الْباصِ!', 'اقْفِزْ ١٠ قَفَزاتٍ كَأَنَّكَ تَهْبِطُ مِنَ الْباصِ الطّائِرِ!'],
-  ['🤗', 'حُضْنُ الْفَريقِ!', 'اذْهَبْ وَاحْضُنْ ماما وَبابا حُضْناً كَبيراً الْآنَ ❤️'],
-  ['💧', 'جُرْعَةُ الدِّرْعِ!', 'اشْرَبْ كَأْسَ ماءٍ كامِلاً لِتَشْحَنَ دِرْعَكَ 🛡️'],
-  ['🦸', 'وَضْعِيَّةُ الْبَطَلِ!', 'قِفْ وَضْعِيَّةَ بَطَلٍ قَوِيٍّ وَاطْلُبْ مِنْ بابا صورَةً! 📸'],
-  ['😜', 'وَجْهٌ مُضْحِكٌ!', 'اعْمَلْ أَضْحَكَ وَجْهٍ عِنْدَكَ لِماما… مَنْ يَضْحَكُ أَوَّلاً؟'],
-  ['🧱', 'بِناءٌ سَريعٌ!', 'اِبْنِ بُرْجاً مِنْ ١٠ قِطَعٍ أَوْ كُتُبٍ في أَقَلَّ مِنْ دَقيقَةٍ!'],
-  ['🎤', 'إيموتُ الْغِناءِ!', 'غَنِّ أُغْنِيَتَكَ الْمُفَضَّلَةَ بِصَوْتٍ عالٍ! 🎵'],
-  ['🐢', 'مَشْيُ السُّلَحْفاةِ!', 'امْشِ مِنْ أَوَّلِ الْغُرْفَةِ إِلى آخِرِها بِبُطْءِ السُّلَحْفاةِ 🐢'],
-  ['🙌', 'تَصْفيقَةُ الْأَبْطالِ!', 'صَفِّقْ لِنَفْسِكَ ١٠ مَرّاتٍ… أَنْتَ تَسْتَحِقُّ! 👏'],
-  ['🖍️', 'رَسْمَةٌ سَريعَةٌ!', 'اُرْسُمْ باصاً طائِراً في دَقيقَةٍ واحِدَةٍ وَأَرِها لِبابا! 🚌'],
+/* ---------- صندوق الصباح: يُفتح كل يومٍ على تحدٍّ جديد من أربعة أجزاء (صباح + أخلاق + رياضة + حركة مضحكة) ----------
+   المحتوى يُختار من تاريخ اليوم فيظهر نفسه على كل الأجهزة. كل جزءٍ ٢٥ نقطة، وإتمام الأربعة ⁦+٥٠⁩ وهدية مفاجئة. */
+const BOX = [
+  [['🛏️', 'رَتِّبْ فِراشَكَ كَالْجُنودِ'], ['👕', 'اِلْبَسْ مَلابِسَكَ وَحْدَكَ'], ['🧴', 'اِغْسِلْ وَجْهَكَ وَمَشِّطْ شَعْرَكَ'], ['🎒', 'جَهِّزْ حَقيبَتَكَ بِنَفْسِكَ'], ['🥛', 'اِشْرَبْ كَأْسَ ماءٍ أَوْ حَليبٍ كامِلَةً'], ['🪟', 'اِفْتَحِ السِّتارَةَ وَقُلْ: صَباحُ الْخَيْرِ يا دُنْيا!'], ['🧺', 'ضَعْ مَلابِسَ النَّوْمِ في مَكانِها']],
+  [['🤗', 'اُحْضُنْ ماما حُضْناً كَبيراً'], ['😘', 'قَبِّلْ رَأْسَ بابا'], ['💬', 'قُلْ لِماما: أُحِبُّكِ'], ['🙏', 'قُلْ «شُكْراً» لِمَنْ جَهَّزَ فُطورَكَ'], ['🤝', 'ساعِدْ ماما في شَيْءٍ صَغيرٍ قَبْلَ أَنْ تَطْلُبَ'], ['👋', 'سَلِّمْ عَلى كُلِّ مَنْ في الْبَيْتِ بِابْتِسامَةٍ'], ['🤲', 'اُدْعُ لِبابا وَماما دُعاءً جَميلاً'], ['💝', 'قَبِّلْ يَدَ ماما']],
+  [['🤸', '١٠ قَفَزاتِ نَجْمَةٍ'], ['🐸', '٥ قَفَزاتِ ضِفْدَعٍ'], ['🏃', 'اُرْكُضْ في مَكانِكَ ٢٠ ثانِيَةً'], ['🦩', 'قِفْ عَلى رِجْلٍ واحِدَةٍ ١٠ ثَوانٍ'], ['🙆', 'اِلْمِسْ أَصابِعَ قَدَمَيْكَ ١٠ مَرّاتٍ'], ['💪', '٥ تَمارينِ ضَغْطٍ كَالْأَبْطالِ'], ['🧘', 'تَمَدَّدْ كَالْقِطَّةِ ثُمَّ قِفْ كَالشَّجَرَةِ']],
+  [['🕺', 'رَقْصَةُ النَّصْرِ ١٠ ثَوانٍ'], ['😜', 'أَضْحَكُ وَجْهٍ عِنْدَكَ أَمامَ الْمِرْآةِ'], ['🐧', 'اِمْشِ كَالْبِطْريقِ إِلى الْبابِ'], ['🤖', 'تَكَلَّمْ كَالرّوبوتِ دَقيقَةً كامِلَةً'], ['🦁', 'اِزْأَرْ كَالْأَسَدِ ثُمَّ اضْحَكْ'], ['🐒', 'قَلِّدِ الْقِرْدَ وَهُوَ يَأْكُلُ مَوْزَةً'], ['🎤', 'غَنِّ «صَباحُ الْخَيْرِ» بِصَوْتِ الْأوبِرا']],
 ];
+const BOXT = [['مُهِمَّةُ الصَّباحِ', '#ffb04a'], ['لَمْسَةُ قَلْبٍ', '#ff6fb5'], ['رِياضَةُ الْبَطَلِ', '#3ddc6a'], ['حَرَكَةٌ مُضْحِكَةٌ', '#4fcbff']];
+const BOXP = 25, BOXALL = 50;
+const boxToday = () => { const dn = dnum(today()); return BOX.map((pool, i) => pool[(dn + i * 2) % pool.length]); };
 let demoDrop = '';
+const boxOpened = () => (DEMO != null ? demoDrop : lget(DROP, '')) === today();
 function renderDrop(g) {
-  const done = (g[today()] || []).some(e => e.c !== 'parent'), opened = (DEMO != null ? demoDrop : lget(DROP, '')) === today();
-  const box = $('#drop'); box.classList.toggle('ready', done && !opened); box.classList.toggle('locked', !done && !opened); box.classList.toggle('opened', opened);
-  if (opened) { $('#drop-h').textContent = 'فَتَحْتَ إِسْقاطَ الْيَوْمِ ✓'; $('#drop-p').textContent = 'صُنْدوقٌ جَديدٌ يَنْزِلُ غَداً بَعْدَ أَوَّلِ مُهِمَّةٍ! 🪂'; }
-  else if (done) { $('#drop-h').textContent = 'وَصَلَ إِسْقاطُ الْيَوْمِ!'; $('#drop-p').textContent = 'صُنْدوقٌ نَزَلَ مِنَ السَّماءِ… ماذا في داخِلِهِ؟ 👀'; }
-  else { $('#drop-h').textContent = 'صُنْدوقٌ يَنْتَظِرُ في السَّماءِ…'; $('#drop-p').textContent = 'أَنْجِزْ أَوَّلَ مُهِمَّةٍ الْيَوْمَ لِيَنْزِلَ الصُّنْدوقُ وَتَفْتَحَهُ! 🔒'; }
+  const list = (g[today()] || []).filter(e => e.c === 'box'), done = new Set(list.map(e => e.k)), n = [0, 1, 2, 3].filter(k => done.has(k)).length;
+  const opened = boxOpened() || n > 0, all = n >= 4, box = $('#drop');
+  box.classList.toggle('ready', !opened); box.classList.toggle('opened', opened); box.classList.toggle('all', all);
+  $('#mb-img').src = opened ? 'img/chest2.webp' : 'img/chest1.webp';
+  if (!opened) { $('#drop-h').textContent = 'صُنْدوقُ الْيَوْمِ وَصَلَ!'; $('#drop-p').textContent = 'في داخِلِهِ تَحَدٍّ جَديدٌ لَمْ تَرَهُ مِنْ قَبْلُ… ماذا يا تُرى؟ 👀'; $('#mb-tasks').innerHTML = ''; return; }
+  $('#drop-h').textContent = all ? 'أَنْجَزْتَ تَحَدّي الصُّنْدوقِ! 🏆' : `تَحَدّي الْيَوْمِ: ${AR(n)} مِنْ ٤`;
+  $('#drop-p').textContent = all ? 'صُنْدوقٌ جَديدٌ بِتَحَدٍّ جَديدٍ يَنْتَظِرُكَ غَداً صَباحاً 🌅' : `كُلُّ جُزْءٍ ${PL(BOXP)}، وَإِنْ أَتْمَمْتَ الْأَرْبَعَةَ فَلَكَ ${PL(BOXALL)} وَهَدِيَّةٌ مُفاجِئَةٌ 🎁`;
+  $('#mb-tasks').innerHTML = boxToday().map(([ic, t], i) => `<button class="mbt ${done.has(i) ? 'done' : ''}" data-k="${i}" style="--c:${BOXT[i][1]};--i:${i}" ${done.has(i) ? 'disabled' : ''}><i>${ic}</i><small>${BOXT[i][0]}</small><b>${t}</b><em>${done.has(i) ? '✓ تَمَّ' : PL(BOXP)}</em></button>`).join('');
 }
 function openDrop() {
-  if (!$('#drop').classList.contains('ready')) { sfx.tap(); return; }
+  if (boxOpened()) return;
   if (DEMO != null) demoDrop = today(); else lset(DROP, today());
-  sfx.chest();
-  const [ic, t, msg] = pick(DROPS);
-  celebrate(t, 0, msg, null, 'drop', ic);
+  sfx.chest(); $('#drop').classList.add('burst'); setTimeout(() => $('#drop').classList.remove('burst'), 1200);
   render();
 }
 $('#crate').addEventListener('click', openDrop);
 $('#drop-btn').addEventListener('click', openDrop);
+$('#mb-tasks').addEventListener('click', async e => {
+  const b = e.target.closest('.mbt'); if (!b || b.disabled) return;
+  const k = +b.dataset.k, [, t] = boxToday()[k];
+  if (!(await award({ c: 'box', k, p: BOXP, n: `${BOXT[k][0]}: ${t}` }))) return;
+  const done = new Set((byDay()[today()] || []).filter(x => x.c === 'box').map(x => x.k));
+  if ([0, 1, 2, 3].every(i => done.has(i)) && !done.has(9)) {   // أتمّ الأربعة: مكافأة الصندوق وهدية
+    const gf = A.gift(null, 3, 5);
+    addRaw({ c: 'box', k: 9, p: BOXALL, n: 'أَتَمَّ تَحَدّي صُنْدوقِ الصَّباحِ كامِلاً' }); addRaw(gf); render();
+    setTimeout(() => { $('#boom').classList.remove('on'); A.show({ kick: '🌅 تَحَدّي الصُّنْدوقِ كامِلٌ!', emoji: gf.ic, name: gf.n, line: `${PL(BOXALL)} نُقْطَة · ${A.giftLine(gf)}`, msg: 'هَدِيَّةٌ مُفاجِئَةٌ مِنَ الصُّنْدوقِ رَفَعَتْ قُدْرَتَكَ! ✨', snd: sfx.stone }); }, 2400);
+  }
+});
+
+/* ---------- العتاد والقدرات والخريطة القريبة ---------- */
+const GEARSEEN = 'elia-fort-gear';
+let gearNow = -1;
+function gearShow(n) {
+  const g = A.GEAR[n - 1]; if (!g) return Promise.resolve();
+  setTimeout(() => voice('hero'), 900);
+  return A.show({ kick: '⚔️ عَتادٌ جَديدٌ!', img: A.gearImg(n), emoji: g.ic, name: g.n, line: `${A.STATS[g.st[0]].ic} ${A.STATS[g.st[0]].n} ${PL(g.st[1])}`, msg: n >= A.GEAR.length ? 'اكْتَمَلَ عَتادُكَ كُلُّهُ… أَنْتَ بَطَلٌ أُسْطورِيٌّ! 👑' : 'أَكْمَلْتَ يَوْماً كامِلاً فَتَغَيَّرَ شَكْلُ بَطَلِكَ! غَداً قِطْعَةٌ جَديدَةٌ ✨', snd: sfx.stone });
+}
+function renderAdv(td) {
+  const n = A.gearOf(S), src = A.gearImg(n), im = $('#char img');
+  if (!im.src.endsWith(src)) { im.src = src; $('#b-dancer').src = src; }
+  im.onerror = () => { im.onerror = null; im.src = 'img/dance.webp'; $('#b-dancer').src = 'img/dance.webp'; };
+  if (gearNow === -1) {   // أول رسم: قطعةٌ نالها على جهازٍ آخر تُعرض هنا مرةً واحدة
+    const seen = LIVE ? lget(GEARSEEN, null) : n; gearNow = n;
+    if (LIVE) { lset(GEARSEEN, n); if (seen != null && seen < n) setTimeout(() => gearShow(n), 1600); }
+  } else if (n !== gearNow) { gearNow = n; if (LIVE) lset(GEARSEEN, n); }
+  const nx = A.GEAR[n];
+  $('#gearbar').innerHTML = `<div class="gb-row">${A.GEAR.map((g, i) => `<i class="${i < n ? 'on' : i === n ? 'next' : ''}" title="${g.n}">${i < n || i === n ? g.ic : '❔'}</i>`).join('')}</div>
+    <p>${!nx ? '👑 عَتادُكَ مُكْتَمِلٌ!' : td.full ? `✓ نِلْتَ قِطْعَةَ الْيَوْمِ — غَداً: <b>${nx.ic} ${nx.n}</b>` : `الْقِطْعَةُ التّالِيَةُ: <b>${nx.ic} ${nx.n}</b> — أَكْمِلْ ${AR(DAILY_NEED)} مُهِمّاتٍ الْيَوْمَ (${AR(td.n)}/${AR(DAILY_NEED)})`}</p>`;
+  const st = A.statsOf(S); $('#stats').innerHTML = A.statsHTML(st); F.countTo($('#cp'), st.cp, 900);
+  const J = A.journey(S);
+  $('#nc-gems').innerHTML = Array.from({ length: A.NG }, (_, i) => `<u class="${i < J.gems ? 'on' : i === J.gems ? 'next' : ''}">💎</u>`).join('');
+  if (J.done) { $('#nc-ttl').textContent = 'جَمَعْتَ الْجَواهِرَ كُلَّها! 👑'; $('#nc-badge').hidden = true; $('#nc-go').textContent = 'شاهِدْ طَريقَ الْأَبْطالِ ←'; return; }
+  const w = J.wait, m = A.monOf(J.j);
+  $('#nc-ttl').textContent = `الطَّريقُ إِلى الْجَوْهَرَةِ ${AR(J.gems + 1)}`;
+  $('#nc-badge').hidden = !w; $('#nc-badge').textContent = w ? (w.t === 'mon' ? `${m.ic} وَحْشٌ يَنْتَظِرُكَ!` : w.t === 'gift' ? '🎁 صُنْدوقُ مُفاجَأَةٍ!' : '🚧 عَقَبَةٌ في طَريقِكَ!') : '';
+  $('#nc-go').textContent = w ? 'اِدْخُلْ وَحُلَّ اللُّغْزَ ←' : `باقي ${AR(J.left)} نُقْطَة — عَقَباتٌ وَوُحوشٌ ←`;
+}
 
 /* ---------- سؤال بابا ---------- */
 let gateUntil = +sessionStorage.getItem('heroes-gate') || 0;
@@ -285,6 +331,17 @@ function feed(html, c) {
 }
 
 /* ---------- التسجيل والاحتفال ---------- */
+function addRaw(e) { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.log = S.log || {}; S.log[id] = Object.assign({ d: today(), t: Date.now() }, e); save(); return id; }
+const GSTAT = { swim: 'spd', tidy: 'pow', morning: 'nrg', sleep: 'nrg', eat: 'pow', study: 'wis', art: 'wis', pray: 'hrt' };
+function extras(e, gear0) {   // بعد الاحتفال: قطعة عتادٍ جديدة إن اكتمل اليوم، أو هديةٌ مفاجئة وسط التحديات
+  const g1 = A.gearOf(S);
+  if (g1 > gear0) { gearNow = g1; if (LIVE) lset(GEARSEEN, g1); setTimeout(() => { $('#boom').classList.remove('on'); gearShow(g1); }, 2600); return; }
+  if (!M[e.c]) return;
+  const n = (byDay()[today()] || []).filter(x => x.c === 'gift').length;
+  if (n >= 3 || Math.random() > (n ? .22 : .4)) return;
+  const gf = A.gift(Math.random() < .7 ? GSTAT[e.c] : null); addRaw(gf); render();
+  setTimeout(() => { $('#boom').classList.remove('on'); A.show({ kick: '🎁 مُفاجَأَة!', emoji: gf.ic, name: gf.n, line: A.giftLine(gf), msg: 'وَجَدْتَ هَدِيَّةً وَسَطَ التَّحَدّي… قُدْرَتُكَ ارْتَفَعَتْ! ⚡', btn: 'خُذْها! ▶' }); }, 2500);
+}
 async function award(e) {
   if (!started()) {   // قبل السبت: الصفحة تُعرض والمهمات تُجرَّب، ولا تُسجَّل نقاط
     sfx.bad(); closeSheet();
@@ -292,24 +349,23 @@ async function award(e) {
     return false;
   }
   if (!(await gate())) return false;
-  const G = goal(), before = totals().total, k0 = F.tierOf(before, G);
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  S.log = S.log || {}; S.log[id] = Object.assign({ d: today(), t: Date.now() }, e);
-  save(); closeSheet();
+  const G = goal(), before = totals().total, k0 = F.tierOf(before, G), gear0 = A.gearOf(S);
+  const id = addRaw(e); closeSheet();
   const after = totals().total, k1 = F.tierOf(after, G), list = byDay()[today()] || [];
   const dayFull = dayTotal(list).full && !dayTotal(list.filter(x => x.id !== id)).full;
   const lvUp = level(after) > level(before) ? level(after) : 0, m = M[e.c];
-  feed(e.c === 'parent' ? `${e.p < 0 ? '⚠️' : '🎁'} بابا وَماما <b>${PL(e.p)}</b>` : `${m.ic} إيليا ${e.c === 'pray' ? 'صَلّى' : 'أَنْجَزَ'} «${e.c === 'pray' ? PRAYERS[e.k][1] : m.name}» <b>${PL(e.p)}</b>`, e.c === 'parent' ? (e.p < 0 ? '#ff3b4e' : '#ffe14d') : m.c);
+  feed(e.c === 'parent' ? `${e.p < 0 ? '⛔' : '🌟'} بابا وَماما <b>${PL(e.p)}</b>` : e.c === 'box' ? `🌅 صُنْدوقُ الصَّباحِ <b>${PL(e.p)}</b>` : `${m.ic} إيليا ${e.c === 'pray' ? 'صَلّى' : 'أَنْجَزَ'} «${e.c === 'pray' ? PRAYERS[e.k][1] : m.name}» <b>${PL(e.p)}</b>`, e.c === 'parent' ? (e.p < 0 ? '#ff3b4e' : '#ffe14d') : m ? m.c : '#ff4fa3');
   if (lvUp) setTimeout(() => feed(`⬆️ الْمُسْتَوى <b>${AR(lvUp)}</b>!`, '#ff4fa3'), 500);
   if (k1 > k0 && PREVIEW == null) {   // نُدرةٌ جديدة: المشهد الكبير بدل الاحتفال العادي، والصفحة تتلوّن خلفه
-    tierNow = k1; cinematic(k1, `${PL(e.p)} · ${e.c === 'parent' ? 'بونَصُ بابا وَماما' : cheer(e)}`); render(); return true;
+    tierNow = k1; cinematic(k1, `${PL(e.p)} · ${e.c === 'parent' ? 'بونَصُ بابا وَماما' : cheer(e)}`); render(); extras(e, gear0); return true;
   }
   const words = ['بوم!', 'واو!', 'خارِق!', 'أُسْطورَة!', 'إِصابَةٌ مُباشِرَة!', 'بِناءٌ سَريع!', 'هَبْطَةٌ مِثالِيَّة!'];
-  if (e.c === 'parent') celebrate(e.p < 0 ? 'خَصْم!' : 'بونَص!', e.p, e.n || (e.p < 0 ? 'بابا وَماما خَصَموا نِقاطاً — الْبَطَلُ يَلْتَزِمُ الْمَرَّةَ الْقادِمَةَ 💪' : 'بابا وَماما فَخورانِ بِكَ! 🌟'), null, e.p < 0 ? 'bad' : 'win', null, lvUp);
+  if (e.c === 'box') celebrate(pick(['أَحْسَنْت!', 'بَطَل!', 'رائِع!']), e.p, e.n, null, 'win', boxToday()[e.k][0], lvUp);
+  else if (e.c === 'parent') celebrate(e.p < 0 ? 'سُلوكٌ سَلْبِيّ' : 'سُلوكٌ إيجابِيّ!', e.p, e.n || (e.p < 0 ? 'بابا وَماما خَصَموا نِقاطاً — الْبَطَلُ يَلْتَزِمُ الْمَرَّةَ الْقادِمَةَ 💪' : 'بابا وَماما فَخورانِ بِكَ! 🌟'), null, e.p < 0 ? 'bad' : 'win', null, lvUp);
   else if (dayFull) celebrate('#١ نَصْر!', e.p + DAILY_BONUS, `${AR(DAILY_NEED)} مُهِمّاتٍ مُخْتَلِفَةٍ الْيَوْمَ! ${PL(DAILY_BONUS)} مُكافَأَة 👑`, null, 'gold', null, lvUp);
   else if (e.c === 'pray') celebrate('تَقَبَّلَ الله', e.p, cheer(e), null, 'calm', null, lvUp);
   else celebrate(e.r ? 'رَقْمٌ قِياسِيّ!' : pick(words), e.p, cheer(e), null, 'win', null, lvUp);
-  render();
+  render(); extras(e, gear0);
   return true;
 }
 function cheer(e) {
@@ -525,7 +581,15 @@ $('#log').addEventListener('click', async e => {
   if (!(await gate())) return;
   S.del = S.del || {}; S.del[b.dataset.id] = 1; save(); render();
 });
-$('#parents').addEventListener('click', e => {   // بونص بابا وماما وخصمهم: ٥٠ أو ١٠٠ فقط، بعد سؤال الضرب
+const BEHAVE = {
+  pos: [['👂', 'سَمِعَ كَلامَ بابا وَماما مِنْ أَوَّلِ مَرَّةٍ'], ['🧹', 'ساعَدَ في الْبَيْتِ'], ['🗣️', 'قالَ الصِّدْقَ'], ['🧸', 'شارَكَ أَلْعابَهُ'], ['🙏', 'تَكَلَّمَ بِأَدَبٍ وَاحْتِرامٍ'], ['🤝', 'اعْتَذَرَ عِنْدَ الْخَطَأِ'], ['😌', 'صَبَرَ وَلَمْ يَغْضَبْ'], ['👶', 'كانَ لَطيفاً مَعَ الصِّغارِ']],
+  neg: [['😤', 'عِنادٌ شَديدٌ'], ['🙉', 'لَمْ يَسْمَعِ الْكَلامَ'], ['😡', 'صُراخٌ أَوْ غَضَبٌ'], ['👊', 'ضَرَبَ أَوْ آذى أَحَداً'], ['🤬', 'كَلامٌ غَيْرُ لائِقٍ'], ['🤥', 'لَمْ يَقُلِ الصِّدْقَ'], ['📱', 'أَطالَ عَلى الشّاشَةِ بَعْدَ التَّنْبيهِ'], ['🧨', 'رَمى أَغْراضَهُ أَوْ كَسَرَها']],
+};
+$('#bh-pos').innerHTML = BEHAVE.pos.map(([ic, t], i) => `<button class="bh" data-b="pos" data-i="${i}"><i>${ic}</i>${t}</button>`).join('');
+$('#bh-neg').innerHTML = BEHAVE.neg.map(([ic, t], i) => `<button class="bh" data-b="neg" data-i="${i}"><i>${ic}</i>${t}</button>`).join('');
+$('#parents').addEventListener('click', e => {
+  const h = e.target.closest('.bh');
+  if (h) { sfx.tap(); const [ic, t] = BEHAVE[h.dataset.b][+h.dataset.i]; award({ c: 'parent', p: h.dataset.b === 'pos' ? 50 : -50, n: `${ic} ${t}` }); return; }   // بونص بابا وماما وخصمهم: ٥٠ أو ١٠٠ فقط، بعد سؤال الضرب
   const b = e.target.closest('[data-p]'); if (!b) return;
   const p = +b.dataset.p; if (!PARENT.includes(Math.abs(p))) return;
   sfx.tap(); const why = $('#pr-why').value.trim();
@@ -544,10 +608,13 @@ function howHTML() {
   <li>🌙☀️ صَباحٌ بَعْدَ لَيْلَةٍ سُجِّلَ فيها النَّوْم: ${PL(CYCLE)} عَلى الْقَفْزِ مِنَ الْباص.</li>
   <li>🏅 كَسْرُ الرَّقْمِ الْقِياسِيِّ بِالْمُؤَقِّت (التَّرْتيبُ وَالصَّباحُ وَالنَّوْم): ⁦+٢٠⁩.</li>
   <li>👑 نَصْرُ الْيَوْم: ${AR(DAILY_NEED)} مُهِمّاتٍ مُخْتَلِفَةٍ مِنَ الثَّماني في يَوْمٍ واحِد = ${PL(DAILY_BONUS)}.</li>
-  <li>⚖️ بونَصُ بابا وَماما أَوْ خَصْمُهُما: ٥٠ أَوْ ١٠٠ فَقَط.</li>
+  <li>⚖️ مِيزانُ بابا وَماما: كُلُّ سُلوكٍ إيجابِيٍّ ⁦+٥٠⁩ وَكُلُّ سُلوكٍ سَلْبِيٍّ ⁦−٥٠⁩، وَالْبونَصُ أَوِ الْخَصْمُ الْخاصُّ ٥٠ أَوْ ١٠٠.</li>
+  <li>⚔️ الْعَتاد: كُلُّ يَوْمٍ كامِلٍ (نَصْرُ الْيَوْم) يُضيفُ قِطْعَةً جَديدَةً إِلى صورَةِ إيليا — ١٢ قِطْعَة.</li>
+  <li>🌅 صُنْدوقُ الصَّباح: ٤ أَجْزاء × ${AR(BOXP)}، وَإِتْمامُها ${PL(BOXALL)} وَهَدِيَّةٌ تَرْفَعُ قُدْرَة.</li>
+  <li>💎 الْخَريطَةُ الْقَريبَة: جَوْهَرَةٌ كُلَّ ${AR(Math.round(goal() / A.NG))} نُقْطَة؛ الْعَقَبَة ${PL(A.PTS.obs)}، صُنْدوقُ الْمُفاجَأَة ${PL(A.PTS.gift)}، هَزيمَةُ الْوَحْش ${PL(A.PTS.mon)}.</li>
+  <li>🦸 الْقُدُرات: الدِّراسَةُ وَالْفَنُّ لِلذَّكاء، السِّباحَةُ لِلسُّرْعَة، التَّرْتيبُ لِلْقُوَّة، الْأَكْلُ وَالنَّوْمُ لِلطّاقَة، الصَّلاةُ وَالسُّلوكُ لِلْقَلْب.</li>
   <li>⬆️ كُلُّ ${AR(LVL)} نُقْطَة مُسْتَوىً جَديد، وَالصِّحَّةُ ثُمَّ الدِّرْعُ يَمْتَلِئانِ بِنِقاطِ الْيَوْمِ.</li>
   <li>🎨 عِنْدَ كُلِّ نُدْرَةٍ تَتَلَوَّنُ اللُّعْبَةُ كُلُّها بِلَوْنِها وَيَتَحَوَّلُ عالَمُ الْخَريطَةِ إِلى شَكْلٍ جَديد.</li>
-  <li>🎁 إِسْقاطُ الْيَوْم: يَنْزِلُ بَعْدَ أَوَّلِ مُهِمَّةٍ، فيهِ تَحَدٍّ مُضْحِكٌ بِلا نِقاط.</li>
   <li>🎯 مَعَ الْمُهِمّاتِ الثَّماني يَوْمٌ جَيِّدٌ ≈ ٥٥٠–٦٥٠ نُقْطَة، فَالْهَدَفُ ${AR(goal())} يَحْتاجُ نَحْوَ ${AR(Math.ceil(goal() / DAYS))} يَوْمِيّاً.</li></ul>`;
 }
 $('#settings-btn').onclick = async () => {
@@ -590,5 +657,5 @@ if (pending && M[pending.c]) setTimeout(() => openSheet(pending.c), 400);   // �
 let lastDay = today();
 setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60e3);   // يومٌ جديد والصفحة مفتوحة
 
-window.__heroes = { get S() { return S; }, award, render, totals, celebrate, cinematic };
+window.__heroes = { get S() { return S; }, award, addRaw, render, totals, celebrate, cinematic, gearShow };
 })();

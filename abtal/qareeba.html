@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-tier="0">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060a1c">
+<title>الخريطة القريبة — إيليافسكي</title>
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="adv.css?v=1">
+</head>
+<body class="mappage nearpage">
+<div class="backdrop" aria-hidden="true"></div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+<div class="demo-ribbon" id="demo" hidden>👀 وَضْعُ الْمُعايَنَةِ — لا يُحْفَظُ شَيْءٌ</div>
+
+<header class="mhead">
+  <a class="back" href="./">→ إيليافسكي</a>
+  <h1 class="logo" aria-label="الخريطة القريبة"><span class="l1" data-t="الْخَريطَةُ"><b>الْخَريطَةُ</b></span> <span class="l2" data-t="الْقَريبَةُ"><b>الْقَريبَةُ</b></span></h1>
+  <nav class="maptabs"><a class="on" href="qareeba.html">🔍 الْقَريبَةُ</a><a href="khareeta.html">🗺️ الْعامَّةُ</a></nav>
+  <div class="gemrow" id="gemrow"></div>
+  <div class="mhud">
+    <div><small>جَواهِرُكَ</small><b id="n-gems">٠</b><small id="n-gems-s"></small></div>
+    <div><small>إِلى الْجَوْهَرَةِ</small><b id="n-left">٠</b><small>نُقْطَة</small></div>
+    <div><small>قُوَّةُ الْبَطَلِ</small><b id="n-cp">٠</b><small>💪⚡🔋🧠❤️</small></div>
+  </div>
+</header>
+
+<section class="mapwrap">
+  <svg id="near" viewBox="0 0 800 1100" role="img" aria-label="الطريق إلى الجوهرة القريبة"></svg>
+</section>
+<div class="ncta" id="ncta"></div>
+
+<section class="herocard panel">
+  <div class="hc-head"><span class="kicker">🦸 بِطاقَةُ الْبَطَلِ</span></div>
+  <div class="stts" id="stats"></div>
+</section>
+
+<section class="legend panel">
+  <h3>🧭 كَيْفَ أَلْعَبُ هُنا؟</h3>
+  <ul>
+    <li>💎 هذِهِ خَريطَةُ الطَّريقِ إِلى أَقْرَبِ جَوْهَرَةٍ — تَحْتاجُ نَحْوَ يَوْمَيْنِ مِنَ الْمُهِمّاتِ لِتَقْطَعَها.</li>
+    <li>🏃 كُلُّ نُقْطَةٍ تَجْمَعُها في مُهِمّاتِكَ تَمْشي بِكَ خُطْوَةً عَلى الطَّريقِ.</li>
+    <li>🚧 عِنْدَ الْعَقَبَةِ تَقِفُ حَتّى تَحُلَّ لُغْزاً: مَسْأَلَةَ حِسابٍ أَوْ فَزّورَةً أَوْ تَحَدِّياً حَرَكِيّاً.</li>
+    <li>🎁 في مُنْتَصَفِ الطَّريقِ صُنْدوقُ مُفاجَأَةٍ يَرْفَعُ قُوَّتَكَ أَوْ سُرْعَتَكَ أَوْ طاقَتَكَ.</li>
+    <li>👾 في آخِرِ الطَّريقِ وَحْشٌ يَحْرُسُ الْجَوْهَرَةَ: كُلُّ جَوابٍ صَحيحٍ ضَرْبَةٌ، وَمَعَكَ ثَلاثَةُ قُلوبٍ.</li>
+  </ul>
+</section>
+
+<div class="mbanner" id="mbanner"></div>
+
+<script src="../assets/save.js?v=9"></script>
+<script src="fort.js?v=1"></script>
+<script src="adv.js?v=1"></script>
+<script src="near.js?v=2"></script>
+</body>
+</html>
